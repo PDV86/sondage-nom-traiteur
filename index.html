@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quel nom pour notre traiteur ?</title>
+<style>
+  :root { --nuit:#14213d; --or:#c9a961; --creme:#faf6ec; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--nuit); color:var(--creme); font-family:Georgia,"Times New Roman",serif; min-height:100vh; display:flex; justify-content:center; padding:32px 16px; }
+  main { width:100%; max-width:520px; }
+  h1 { font-weight:normal; font-size:1.9rem; text-align:center; margin:0 0 8px; color:var(--or); }
+  p.sub { text-align:center; margin:0 0 28px; opacity:.85; line-height:1.5; }
+  .opt { display:block; margin:0 0 12px; cursor:pointer; }
+  .opt input { position:absolute; opacity:0; }
+  .opt span { display:block; padding:16px 18px; border:1px solid rgba(201,169,97,.5); border-radius:10px; font-size:1.15rem; transition:.15s; }
+  .opt input:checked + span { background:var(--or); color:var(--nuit); border-color:var(--or); }
+  .opt input:focus-visible + span { outline:2px solid var(--creme); }
+  button { width:100%; margin-top:12px; padding:16px; font-size:1.05rem; font-family:inherit; background:var(--or); color:var(--nuit); border:0; border-radius:10px; cursor:pointer; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  #merci { display:none; text-align:center; padding:40px 0; }
+  #merci h2 { color:var(--or); font-weight:normal; }
+  .err { color:#ffb4a8; text-align:center; margin-top:12px; display:none; }
+</style>
+</head>
+<body>
+<main>
+  <section id="vote">
+    <h1>Quel nom pour notre traiteur&nbsp;?</h1>
+    <p class="sub">Un seul vote : choisissez le nom que vous préférez.<br>Merci de nous aider !</p>
+    <form id="f">
+      <label class="opt"><input type="radio" name="nom" value="Maison Alemas"><span>Maison Alemas</span></label>
+      <label class="opt"><input type="radio" name="nom" value="Les Trois Couverts"><span>Les Trois Couverts</span></label>
+      <label class="opt"><input type="radio" name="nom" value="L'Office des Trois"><span>L'Office des Trois</span></label>
+      <label class="opt"><input type="radio" name="nom" value="Le Cercle des Trois"><span>Le Cercle des Trois</span></label>
+      <label class="opt"><input type="radio" name="nom" value="Le Cercle Alemas"><span>Le Cercle Alemas</span></label>
+      <button id="go" type="submit" disabled>Voter</button>
+      <div class="err" id="err">Le vote n'a pas pu être envoyé, réessayez.</div>
+    </form>
+  </section>
+  <section id="merci">
+    <h2>Merci pour votre vote&nbsp;!</h2>
+    <p>On vous dévoile le nom très bientôt.</p>
+  </section>
+</main>
+<iframe name="sink" style="display:none" title=""></iframe>
+<script>
+  var FORM = "https://docs.google.com/forms/d/e/1FAIpQLSfCb_hNeAKvc9tC5HSv3xpbFGX1_QVGcsC-mtsntKLs7wNuJA/formResponse";
+  var ENTRY = "entry.740263476";
+  var f = document.getElementById("f"), go = document.getElementById("go");
+  var deja = false;
+  try { deja = localStorage.getItem("vote-traiteur") === "1"; } catch (e) {}
+  if (deja) { document.getElementById("vote").style.display = "none"; document.getElementById("merci").style.display = "block"; }
+  f.addEventListener("change", function () { go.disabled = false; });
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var choix = f.querySelector("input[name=nom]:checked");
+    if (!choix) return;
+    go.disabled = true;
+    var body = new URLSearchParams(); body.append(ENTRY, choix.value);
+    fetch(FORM, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() })
+      .then(function () {
+        try { localStorage.setItem("vote-traiteur", "1"); } catch (e) {}
+        document.getElementById("vote").style.display = "none";
+        document.getElementById("merci").style.display = "block";
+      })
+      .catch(function () { go.disabled = false; document.getElementById("err").style.display = "block"; });
+  });
+</script>
+</body>
+</html>
